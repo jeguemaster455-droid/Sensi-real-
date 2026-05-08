@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SENSE_PRO_V19 // ULTIMATE_INJECTOR</title>
+    <style>
+        :root { --main: #00ff41; --sec: #ff0000; --bg: #050505; }
+        body { background: var(--bg); color: #fff; font-family: 'Segoe UI', Tahoma, sans-serif; padding: 20px; display: flex; justify-content: center; }
+        .container { width: 100%; max-width: 410px; background: #0a0a0a; border: 1px solid #1a1a1a; border-radius: 25px; padding: 30px; box-shadow: 0 0 60px rgba(0,255,65,0.1); }
+        
+        .header { text-align: center; border-bottom: 2px solid var(--main); margin-bottom: 25px; padding-bottom: 10px; }
+        .header h1 { font-size: 18px; color: var(--main); letter-spacing: 3px; margin: 0; font-weight: 900; }
+        .header p { font-size: 8px; color: #555; text-transform: uppercase; margin-top: 5px; }
+
+        .field-group { margin-bottom: 15px; }
+        label { font-size: 10px; color: #666; font-weight: 800; display: block; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 1px; }
+        input { width: 100%; background: #000; border: 1px solid #222; padding: 16px; color: #fff; border-radius: 12px; box-sizing: border-box; outline: none; transition: 0.3s; font-weight: 600; border-left: 3px solid var(--main); }
+        input:focus { border-color: var(--main); background: #080808; box-shadow: 0 0 15px rgba(0,255,65,0.1); }
+
+        .btn-process { width: 100%; background: var(--main); border: none; padding: 22px; color: #000; border-radius: 15px; margin-top: 25px; font-weight: 900; text-transform: uppercase; cursor: pointer; letter-spacing: 2px; transition: 0.4s; }
+        .btn-process:hover { filter: brightness(1.2); transform: scale(1.02); box-shadow: 0 0 30px var(--main); }
+
+        #result { display: none; margin-top: 30px; border-top: 1px dashed #333; padding-top: 20px; animation: slideUp 0.6s ease; }
+        .card { display: flex; justify-content: space-between; align-items: center; background: #000; padding: 18px; border-radius: 14px; border: 1px solid #151515; margin-bottom: 10px; border-right: 4px solid var(--main); }
+        .card-label { font-size: 10px; color: #555; font-weight: 800; text-transform: uppercase; }
+        .card-val { font-size: 26px; color: #fff; font-weight: 900; text-shadow: 0 0 10px var(--main); }
+
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>SUPREME INJECTOR V19</h1>
+        <p>RECALIBRAÇÃO DE MATRIZ // ZERO_TREMOR</p>
+    </div>
+
+    <div class="field-group">
+        <label>> MARCA DO DISPOSITIVO</label>
+        <input type="text" id="marca" placeholder="Ex: SAMSUNG, APPLE, XIAOMI...">
+    </div>
+
+    <div class="field-group">
+        <label>> MODELO DO DISPOSITIVO</label>
+        <input type="text" id="modelo" placeholder="Ex: GALAXY A32, IPHONE 11...">
+    </div>
+
+    <div class="field-group">
+        <label>> INFLUENCIADOR (BASE DE SENSI)</label>
+        <input type="text" id="famoso" placeholder="Ex: TWO9, STELUTO...">
+    </div>
+
+    <div class="field-group">
+        <label>> DPI ATUAL</label>
+        <input type="number" id="dpi" placeholder="Ex: 600">
+    </div>
+
+    <div class="field-group">
+        <label>> TIPO DE SENSI (ALTA, MÉDIA OU BAIXA)</label>
+        <input type="text" id="tipo" placeholder="Digite o tipo...">
+    </div>
+
+    <div class="field-group">
+        <label>> MODO DE SENSI (NORMAL OU ESPECIAL)</label>
+        <input type="text" id="modo" placeholder="Digite o modo...">
+    </div>
+
+    <button class="btn-process" onclick="gerar()">CALIBRAR CADA CAMPO</button>
+
+    <div id="result">
+        <div id="stats"></div>
+        <div class="card" style="border-right-color: var(--sec);">
+            <div class="card-label">BOTÃO DE TIRO<br><small style="color:var(--sec)">PRECISION_SIZE_CALIBRATED</small></div>
+            <div id="res-btn" class="card-val" style="color:var(--sec)">--</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function gerar() {
+        // Captura e padronização (Bug Fix: trim remove espaços que quebram a lógica)
+        const marca = document.getElementById('marca').value.toUpperCase().trim();
+        const modelo = document.getElementById('modelo').value.toUpperCase().trim();
+        const famoso = document.getElementById('famoso').value.toUpperCase().trim();
+        const dpiVal = document.getElementById('dpi').value;
+        const tipo = document.getElementById('tipo').value.toUpperCase().trim();
+        const modo = document.getElementById('modo').value.toUpperCase().trim();
+
+        // Validação estrita
+        if(!marca || !modelo || !famoso || !dpiVal || !tipo || !modo) {
+            return alert("ERRO: O sistema exige todos os campos preenchidos para calibragem.");
+        }
+
+        const dpi = parseInt(dpiVal);
+        document.getElementById('result').style.display = 'block';
+
+        // 1. GERADOR DE IDENTIDADE TÉCNICA (Não é aleatório, é baseado no texto)
+        let deviceID = 0;
+        let seedText = marca + modelo + famoso;
+        for (let i = 0; i < seedText.length; i++) {
+            deviceID += seedText.charCodeAt(i);
+        }
+
+        // 2. MOTOR DE CALIBRAÇÃO COM LIMITES RÍGIDOS
+        const engine = (offset) => {
+            let min, max;
+
+            // Definição de Faixas solicitadas
+            if (tipo.includes("ALTA")) {
+                min = 150; max = 200;
+            } else if (tipo.includes("MED") || tipo.includes("MÉD")) {
+                min = 120; max = 170;
+            } else if (tipo.includes("BAIXA")) {
+                min = 100; max = 150;
+            } else {
+                // Fallback caso escrevam errado
+                min = 120; max = 170;
+            }
+
+            // Cálculo Baseado em Identidade (Fixo para cada modelo)
+            let baseCalculada = min + (deviceID % (max - min));
+
+            // Ajuste por DPI (DPI alta diminui a sensi interna para não pinar)
+            let compensacaoDPI = (600 / dpi);
+            let resultado = baseCalculada * compensacaoDPI;
+
+            // Diferenciação de MODO (Especial vs Normal)
+            if (modo.includes("ESPECIAL")) {
+                // Modo Especial: Foca em travar a mira (estabilização)
+                resultado = (resultado * 0.95) + 5; 
+            } else {
+                // Modo Normal: Velocidade linear
+                resultado = resultado * 1.02;
+            }
+
+            // Aplicação de Offset por tipo de mira
+            let final = Math.floor(resultado - offset);
+
+            // TRAVA FINAL DE SEGURANÇA (Garante que nunca fure os limites e nem passe de 200)
+            if (final >= 200) final = 199;
+            if (final > max) final = max - (deviceID % 3);
+            if (final < min) final = min + (deviceID % 5);
+
+            return final;
+        };
+
+        // 3. EXIBIÇÃO CALIBRADA
+        const out = [
+            { n: `GERAL (${modelo}_SYNC)`, v: engine(0) },
+            { n: "RED DOT (CALIBRATED)", v: engine(4) },
+            { n: "MIRA 2X (ANTI_TREMOR)", v: engine(8) },
+            { n: "MIRA 4X (HEAD_LOCK)", v: engine(2) }
+        ];
+
+        let area = document.getElementById('stats');
+        area.innerHTML = "";
+        out.forEach(s => {
+            area.innerHTML += `
+                <div class="card">
+                    <div class="card-label">${s.n}</div>
+                    <div class="card-val">${s.v}</div>
+                </div>`;
+        });
+
+        // 4. CÁLCULO TÉCNICO DO BOTÃO DE TIRO
+        // Baseado no Tipo e na DPI para facilitar o "puxão" de capa
+        let btnBase = 45;
+        if (tipo.includes("ALTA")) btnBase = 42;
+        else if (tipo.includes("BAIXA")) btnBase = 52;
+        
+        // Variação fixa por modelo
+        let btnFinal = btnBase + (deviceID % 10);
+        if (btnFinal > 60) btnFinal = 58;
+
+        document.getElementById('res-btn').innerText = Math.floor(btnFinal) + "%";
+    }
+</script>
+</body>
+</html>
+
